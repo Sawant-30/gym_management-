@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseFit | Ultimate Gym & Fitness Management Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            green: '#10B981',
+                            cyan: '#06B6D4',
+                            crimson: '#EF4444',
+                            yellow: '#F59E0B'
+                        },
+                        dark: {
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                            600: '#475569'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0F172A; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.75) 50%, rgba(15, 23, 42, 0.95) 100%), 
+                        url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-effect {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.3);
+        }
+        .glow-effect-green {
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-neon-cyan selection:text-dark-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm pointer-events-none"></div>
+
+    <!-- MAIN NAVBAR -->
+    <header class="sticky top-0 z-40 bg-dark-900/90 backdrop-blur-md border-b border-slate-800 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('public')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center text-dark-900 font-black text-2xl shadow-lg shadow-cyan-500/20">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-black tracking-wider text-white">PULSE<span class="text-neon-cyan">FIT</span></span>
+                        <span class="hidden sm:inline-block text-[10px] font-bold tracking-widest text-emerald-400 uppercase bg-emerald-500/10 px-2 py-0.5 rounded ml-2 border border-emerald-500/20">STUDIO & GYM</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold">
+                    <a href="#home" onclick="switchView('public')" class="text-slate-300 hover:text-neon-cyan transition-colors">Home</a>
+                    <a href="#programs" onclick="switchView('public')" class="text-slate-300 hover:text-neon-cyan transition-colors">Classes</a>
+                    <a href="#membership" onclick="switchView('public')" class="text-slate-300 hover:text-neon-cyan transition-colors">Membership</a>
+                    <a href="#trainers" onclick="switchView('public')" class="text-slate-300 hover:text-neon-cyan transition-colors">Trainers</a>
+                    <a href="#contact" onclick="switchView('public')" class="text-slate-300 hover:text-neon-cyan transition-colors">Location</a>
+                </nav>
+
+                <!-- Actions: Switch View & Join Now -->
+                <div class="flex items-center space-x-4">
+                    <!-- Dashboard Toggle Button -->
+                    <button id="view-toggle-btn" onclick="togglePortalView()" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-dark-800 text-slate-200 hover:bg-slate-700 hover:border-slate-600 transition-all flex items-center gap-2 text-xs sm:text-sm font-bold shadow-md">
+                        <i class="fa-solid fa-gauge-high text-neon-cyan"></i>
+                        <span id="toggle-btn-text">Staff Dashboard</span>
+                    </button>
+
+                    <a href="#membership" onclick="switchView('public')" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-gradient-to-r from-neon-cyan to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-dark-900 font-black text-sm uppercase tracking-wider transition-all transform hover:scale-[1.02] shadow-lg shadow-cyan-500/25">
+                        Join Now
+                    </a>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg bg-dark-800 text-slate-300 hover:text-white border border-slate-700 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-dark-800 border-b border-slate-700 px-4 pt-2 pb-6 space-y-3">
+            <a href="#home" onclick="switchView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-dark-700">Home</a>
+            <a href="#programs" onclick="switchView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-dark-700">Classes & Programs</a>
+            <a href="#membership" onclick="switchView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-dark-700">Membership Plans</a>
+            <a href="#trainers" onclick="switchView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-dark-700">Our Trainers</a>
+            <a href="#contact" onclick="switchView('public'); toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-dark-700">Contact & Location</a>
+            <div class="pt-2">
+                <a href="#membership" onclick="switchView('public'); toggleMobileMenu()" class="block text-center w-full py-3 rounded-xl bg-gradient-to-r from-neon-cyan to-emerald-400 text-dark-900 font-bold uppercase">Join Now</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: PUBLIC LANDING PAGE WEBSITE       -->
+    <!-- ========================================== -->
+    <main id="public-view" class="flex-grow">
+        
+        <!-- HERO SECTION -->
+        <section id="home" class="relative hero-bg py-24 lg:py-36 flex items-center overflow-hidden">
+            <div class="absolute -top-32 -left-32 w-96 h-96 bg-neon-cyan/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+                <div class="max-w-3xl space-y-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-emerald-400 text-xs sm:text-sm font-semibold backdrop-blur-sm">
+                        <span class="flex h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        State-of-the-art 25,000 sq.ft Training Facility Open 24/7
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-none">
+                        TRANSFORM YOUR <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan via-emerald-400 to-emerald-200">BODY & MIND.</span>
+                    </h1>
+                    
+                    <p class="text-lg sm:text-xl text-slate-300 font-normal max-w-2xl leading-relaxed">
+                        Unleash your potential with high-intensity strength zones, elite personal coaches, recovery saunas, and 40+ weekly group fitness classes tailored for results.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4">
+                        <a href="#membership" class="px-8 py-4 rounded-xl bg-gradient-to-r from-neon-cyan to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-dark-900 font-black text-base uppercase tracking-wider text-center transition-all transform hover:scale-[1.03] shadow-xl shadow-cyan-500/20">
+                            Start Free Trial Day Pass
+                        </a>
+                        <a href="#programs" class="px-8 py-4 rounded-xl glass-panel text-white hover:bg-slate-800/80 border border-slate-700 font-bold text-base text-center transition-all flex items-center justify-center gap-2">
+                            Explore Programs <i class="fa-solid fa-arrow-right text-neon-cyan"></i>
+                        </a>
+                    </div>
+
+                    <!-- HERO STATS BAR -->
+                    <div class="grid grid-cols-3 gap-4 pt-10 border-t border-slate-800/80 max-w-xl">
+                        <div class="space-y-1">
+                            <h3 class="text-3xl sm:text-4xl font-extrabold text-white" id="hero-stat-members">1,450+</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 font-medium">Active Members</p>
+                        </div>
+                        <div class="space-y-1 border-l border-slate-800 pl-4">
+                            <h3 class="text-3xl sm:text-4xl font-extrabold text-neon-cyan">18</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 font-medium">Pro Trainers</p>
+                        </div>
+                        <div class="space-y-1 border-l border-slate-800 pl-4">
+                            <h3 class="text-3xl sm:text-4xl font-extrabold text-emerald-400">45+</h3>
+                            <p class="text-xs sm:text-sm text-slate-400 font-medium">Weekly Classes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLASSES & PROGRAMS SECTION -->
+        <section id="programs" class="py-24 bg-dark-900 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                    <div>
+                        <span class="text-neon-cyan text-sm font-bold tracking-widest uppercase">Workout Offerings</span>
+                        <h2 class="text-3xl sm:text-5xl font-black text-white mt-2">ENGINEERED FOR RESULTS</h2>
+                    </div>
+                    
+                    <!-- Program Category Filters -->
+                    <div class="flex flex-wrap gap-2 mt-6 md:mt-0" id="program-filters">
+                        <button onclick="filterPrograms('all')" class="prog-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-cyan text-dark-900 active-filter" data-cat="all">All Classes</button>
+                        <button onclick="filterPrograms('Strength')" class="prog-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-dark-800 text-slate-300 hover:text-white border border-slate-700" data-cat="Strength">Strength</button>
+                        <button onclick="filterPrograms('Cardio')" class="prog-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-dark-800 text-slate-300 hover:text-white border border-slate-700" data-cat="Cardio">Cardio & HIIT</button>
+                        <button onclick="filterPrograms('Mind & Body')" class="prog-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-dark-800 text-slate-300 hover:text-white border border-slate-700" data-cat="Mind & Body">Mind & Body</button>
+                    </div>
+                </div>
+
+                <!-- Classes Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="programs-grid">
+                    <!-- Cards rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- MEMBERSHIP PRICING SECTION -->
+        <section id="membership" class="py-24 bg-slate-950 relative border-t border-slate-800/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-emerald-400 text-sm font-bold tracking-widest uppercase">Flexible Plans</span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white mt-2">MEMBERSHIP PLANS</h2>
+                    <p class="text-slate-400 mt-4 text-base sm:text-lg">No long-term lock-in contracts. Upgrade, downgrade, or cancel anytime from your member portal.</p>
+                    
+                    <!-- Billing Toggle -->
+                    <div class="flex items-center justify-center gap-4 mt-8">
+                        <span id="monthly-label" class="text-sm font-bold text-white">Monthly Billing</span>
+                        <button id="billing-toggle" onclick="toggleBillingCycle()" class="w-14 h-8 bg-dark-700 rounded-full p-1 transition-colors relative border border-slate-600 focus:outline-none">
+                            <div id="toggle-dot" class="w-6 h-6 bg-neon-cyan rounded-full shadow-md transform transition-transform duration-300"></div>
+                        </button>
+                        <span id="yearly-label" class="text-sm font-bold text-slate-400 flex items-center gap-1">
+                            Yearly Billing 
+                            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] px-2 py-0.5 rounded-full uppercase font-black">Save 20%</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Pricing Cards Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                    <!-- BASIC PLAN -->
+                    <div class="glass-panel rounded-2xl p-8 flex flex-col justify-between border border-slate-800 hover:border-slate-700 transition-all">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-extrabold text-white">BASIC FLEX</h3>
+                                <span class="bg-slate-800 text-slate-400 text-xs px-3 py-1 rounded-full font-bold">ESSENTIAL</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-6">Ideal for gym-goers who want core strength and cardio equipment access.</p>
+                            <div class="mb-8">
+                                <span class="text-4xl sm:text-5xl font-black text-white plan-price" data-monthly="39" data-yearly="31">$39</span>
+                                <span class="text-slate-400 font-medium">/ month</span>
+                            </div>
+
+                            <ul class="space-y-4 text-sm text-slate-300 border-t border-slate-800 pt-6">
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> Access to all gym cardio & strength floors</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> Standard locker room & showers</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> Free WiFi & Fitness App access</li>
+                                <li class="flex items-center gap-3 text-slate-500 line-through"><i class="fa-solid fa-xmark"></i> Group fitness classes</li>
+                                <li class="flex items-center gap-3 text-slate-500 line-through"><i class="fa-solid fa-xmark"></i> Recovery sauna & steam room</li>
+                            </ul>
+                        </div>
+                        <button onclick="openJoinModal('Basic')" class="mt-8 w-full py-3.5 rounded-xl bg-dark-800 hover:bg-dark-700 text-white font-bold border border-slate-700 transition-all text-sm">Select Basic Plan</button>
+                    </div>
+
+                    <!-- PRO PLAN (HIGHLIGHTED) -->
+                    <div class="glass-panel rounded-2xl p-8 flex flex-col justify-between border-2 border-neon-cyan relative glow-effect transform lg:-translate-y-2">
+                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-neon-cyan to-emerald-400 text-dark-900 font-black text-xs px-4 py-1 rounded-full uppercase tracking-wider shadow-lg">
+                            Most Popular
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-4 mt-2">
+                                <h3 class="text-xl font-extrabold text-white">PRO PERFORMANCE</h3>
+                                <span class="bg-cyan-500/20 text-neon-cyan text-xs px-3 py-1 rounded-full font-bold border border-cyan-500/30">ALL INCLUSIVE</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-6">Designed for athletes wanting unlimited group classes & amenities.</p>
+                            <div class="mb-8">
+                                <span class="text-4xl sm:text-5xl font-black text-white plan-price" data-monthly="69" data-yearly="55">$69</span>
+                                <span class="text-slate-400 font-medium">/ month</span>
+                            </div>
+
+                            <ul class="space-y-4 text-sm text-slate-200 border-t border-slate-800 pt-6">
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-neon-cyan"></i> 24/7 Full Facility Access</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-neon-cyan"></i> Unlimited Group Fitness Classes</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-neon-cyan"></i> Sauna, Steam & Cryo Access</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-neon-cyan"></i> 2 Free Guest Passes / month</li>
+                                <li class="flex items-center gap-3 text-slate-400"><i class="fa-solid fa-check text-neon-cyan"></i> 1 Free Monthly Bodycomp Scan</li>
+                            </ul>
+                        </div>
+                        <button onclick="openJoinModal('Pro')" class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-neon-cyan to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-dark-900 font-black transition-all text-sm uppercase tracking-wider shadow-lg shadow-cyan-500/20">Select Pro Plan</button>
+                    </div>
+
+                    <!-- VIP PLAN -->
+                    <div class="glass-panel rounded-2xl p-8 flex flex-col justify-between border border-slate-800 hover:border-slate-700 transition-all">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-extrabold text-white">VIP ELITE</h3>
+                                <span class="bg-emerald-500/20 text-emerald-400 text-xs px-3 py-1 rounded-full font-bold">PREMIUM</span>
+                            </div>
+                            <p class="text-slate-400 text-sm mb-6">For individuals who demand dedicated personal coaching & private lockers.</p>
+                            <div class="mb-8">
+                                <span class="text-4xl sm:text-5xl font-black text-white plan-price" data-monthly="129" data-yearly="99">$129</span>
+                                <span class="text-slate-400 font-medium">/ month</span>
+                            </div>
+
+                            <ul class="space-y-4 text-sm text-slate-300 border-t border-slate-800 pt-6">
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> Everything in Pro Performance</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> 4 Private Personal Training Sessions/mo</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> Reserved VIP Locker & Towel Service</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> Custom Nutrition & Meal Plans</li>
+                                <li class="flex items-center gap-3"><i class="fa-solid fa-check text-emerald-400"></i> Unlimited Guest Passes</li>
+                            </ul>
+                        </div>
+                        <button onclick="openJoinModal('VIP')" class="mt-8 w-full py-3.5 rounded-xl bg-dark-800 hover:bg-dark-700 text-white font-bold border border-slate-700 transition-all text-sm">Select VIP Plan</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRAINERS SHOWCASE -->
+        <section id="trainers" class="py-24 bg-dark-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <span class="text-neon-cyan text-sm font-bold tracking-widest uppercase">Expert Coaches</span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white mt-2">MEET THE TRAINERS</h2>
+                    <p class="text-slate-400 mt-4">Certified fitness leaders committed to pushing your limits safely.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="trainers-grid">
+                    <!-- Trainer Cards injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT & LOCATION -->
+        <section id="contact" class="py-24 bg-slate-950 border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <span class="text-emerald-400 text-sm font-bold tracking-widest uppercase">Visit PulseFit</span>
+                        <h2 class="text-3xl sm:text-5xl font-black text-white mt-2 mb-6">LOCATION & HOURS</h2>
+                        <p class="text-slate-400 mb-8 leading-relaxed">
+                            Located in the downtown innovation district, our flagship facility spans 3 floors of state-of-the-art conditioning space, turf lanes, and wellness suites.
+                        </p>
+
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-dark-800 border border-slate-700 flex items-center justify-center text-neon-cyan text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">Address</h4>
+                                    <p class="text-slate-400 text-sm">742 Fitness Boulevard, Suite 100, Metro City, NY 10001</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-dark-800 border border-slate-700 flex items-center justify-center text-emerald-400 text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">Facility Hours</h4>
+                                    <p class="text-slate-400 text-sm">Mon - Fri: 24 Hours Open</p>
+                                    <p class="text-slate-400 text-sm">Sat - Sun: 5:00 AM – 11:00 PM</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-dark-800 border border-slate-700 flex items-center justify-center text-neon-yellow text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">Contact Us</h4>
+                                    <p class="text-slate-400 text-sm">Phone: (555) 839-2001 | Email: info@pulsefitstudio.com</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Map Card Mockup -->
+                    <div class="glass-panel rounded-2xl p-4 border border-slate-800 relative h-96 overflow-hidden flex flex-col justify-end">
+                        <iframe title="Gym Map" class="absolute inset-0 w-full h-full opacity-60 filter contrast-125 grayscale" src="https://maps.google.com/maps?q=New%20York&t=&z=13&ie=UTF8&iwloc=&output=embed" frameborder="0"></iframe>
+                        <div class="relative z-10 bg-dark-900/90 backdrop-blur-md p-4 rounded-xl border border-slate-700/80 flex items-center justify-between">
+                            <div>
+                                <h5 class="text-white font-bold text-sm">PulseFit Flagship Center</h5>
+                                <p class="text-xs text-slate-400">Validated 2-Hour Free Parking in Garage B</p>
+                            </div>
+                            <span class="text-xs bg-emerald-500/20 text-emerald-400 font-bold px-2.5 py-1 rounded border border-emerald-500/30">Open Now</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: GYM MANAGEMENT DASHBOARD PORTAL   -->
+    <!-- ========================================== -->
+    <main id="dashboard-view" class="hidden flex-grow bg-dark-900 flex flex-col lg:flex-row">
+        
+        <!-- DASHBOARD SIDEBAR -->
+        <aside class="w-full lg:w-64 bg-dark-800/90 border-r border-slate-800 p-4 lg:p-6 flex flex-row lg:flex-col justify-between shrink-0">
+            <div class="w-full space-y-6">
+                <div class="hidden lg:block pb-4 border-b border-slate-700/50">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Portal System</p>
+                    <h3 class="text-lg font-bold text-white mt-1">Gym Admin & Staff</h3>
+                </div>
+
+                <nav class="flex lg:flex-col gap-2 overflow-x-auto w-full pb-2 lg:pb-0" id="dash-tabs">
+                    <button onclick="switchDashTab('overview')" class="dash-tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold w-full transition-all bg-neon-cyan text-dark-900" data-tab="overview">
+                        <i class="fa-solid fa-chart-pie"></i> <span class="whitespace-nowrap">Overview</span>
+                    </button>
+                    <button onclick="switchDashTab('members')" class="dash-tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold w-full transition-all text-slate-400 hover:bg-dark-700 hover:text-white" data-tab="members">
+                        <i class="fa-solid fa-users"></i> <span class="whitespace-nowrap">Members</span>
+                    </button>
+                    <button onclick="switchDashTab('classes')" class="dash-tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold w-full transition-all text-slate-400 hover:bg-dark-700 hover:text-white" data-tab="classes">
+                        <i class="fa-solid fa-calendar-days"></i> <span class="whitespace-nowrap">Schedule</span>
+                    </button>
+                    <button onclick="switchDashTab('attendance')" class="dash-tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold w-full transition-all text-slate-400 hover:bg-dark-700 hover:text-white" data-tab="attendance">
+                        <i class="fa-solid fa-qrcode"></i> <span class="whitespace-nowrap">Check-In</span>
+                    </button>
+                    <button onclick="switchDashTab('financials')" class="dash-tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold w-full transition-all text-slate-400 hover:bg-dark-700 hover:text-white" data-tab="financials">
+                        <i class="fa-solid fa-wallet"></i> <span class="whitespace-nowrap">Billing</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Staff Profile Widget -->
+            <div class="hidden lg:flex items-center gap-3 pt-6 border-t border-slate-700/50">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop" class="w-10 h-10 rounded-full object-cover border border-neon-cyan" alt="Staff Profile">
+                <div>
+                    <h5 class="text-xs font-bold text-white">Alex Vance</h5>
+                    <p class="text-[10px] text-slate-400">Head Duty Manager</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- DASHBOARD CONTENT CONTAINER -->
+        <section class="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full overflow-y-auto">
+            
+            <!-- TAB 1: OVERVIEW -->
+            <div id="tab-overview" class="dash-tab-content space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">SYSTEM OVERVIEW</h2>
+                        <p class="text-slate-400 text-sm">Real-time gym performance & check-in metrics.</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="openAddMemberModal()" class="px-4 py-2.5 rounded-xl bg-neon-cyan text-dark-900 font-bold text-xs uppercase tracking-wider hover:bg-cyan-400 flex items-center gap-2 shadow-lg shadow-cyan-500/20">
+                            <i class="fa-solid fa-user-plus"></i> Add Member
+                        </button>
+                        <button onclick="switchDashTab('attendance')" class="px-4 py-2.5 rounded-xl bg-emerald-400 text-dark-900 font-bold text-xs uppercase tracking-wider hover:bg-emerald-300 flex items-center gap-2 shadow-lg shadow-emerald-500/20">
+                            <i class="fa-solid fa-barcode"></i> Scan Member
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Metrics Cards Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Members</span>
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-neon-cyan flex items-center justify-center"><i class="fa-solid fa-users text-lg"></i></div>
+                        </div>
+                        <h3 class="text-3xl font-black text-white mt-4" id="metric-total-members">0</h3>
+                        <p class="text-emerald-400 text-xs font-medium mt-2 flex items-center gap-1"><i class="fa-solid fa-arrow-up"></i> +12% from last month</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Active Subscriptions</span>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-id-card text-lg"></i></div>
+                        </div>
+                        <h3 class="text-3xl font-black text-white mt-4" id="metric-active-members">0</h3>
+                        <p class="text-slate-400 text-xs font-medium mt-2">Active access accounts</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Monthly Revenue</span>
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-neon-yellow flex items-center justify-center"><i class="fa-solid fa-dollar-sign text-lg"></i></div>
+                        </div>
+                        <h3 class="text-3xl font-black text-white mt-4" id="metric-monthly-rev">$0</h3>
+                        <p class="text-emerald-400 text-xs font-medium mt-2 flex items-center gap-1"><i class="fa-solid fa-arrow-up"></i> +8.4% target pacing</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Today's Check-ins</span>
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-right-to-bracket text-lg"></i></div>
+                        </div>
+                        <h3 class="text-3xl font-black text-white mt-4" id="metric-today-checkins">0</h3>
+                        <p class="text-slate-400 text-xs font-medium mt-2">Peak hour expected at 6 PM</p>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Quick Check-in feed -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Live Check-in Log -->
+                    <div class="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold text-white">Live Facility Check-in Activity</h3>
+                            <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded font-bold">Realtime</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-300">
+                                <thead class="text-xs uppercase bg-dark-800/80 text-slate-400">
+                                    <tr>
+                                        <th class="py-3 px-4">Member Name</th>
+                                        <th class="py-3 px-4">Plan Type</th>
+                                        <th class="py-3 px-4">Time</th>
+                                        <th class="py-3 px-4">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overview-checkins-body" class="divide-y divide-slate-800">
+                                    <!-- Dynamic Checkins -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Today's Popular Classes -->
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <h3 class="text-lg font-bold text-white mb-6">Today's Class Schedule</h3>
+                        <div class="space-y-4" id="overview-classes-list">
+                            <!-- Classes dynamic list -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MEMBER MANAGEMENT -->
+            <div id="tab-members" class="dash-tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">MEMBER MANAGEMENT</h2>
+                        <p class="text-slate-400 text-sm">Search, add, edit, or terminate gym member profiles.</p>
+                    </div>
+                    <button onclick="openAddMemberModal()" class="px-4 py-2.5 rounded-xl bg-neon-cyan text-dark-900 font-bold text-xs uppercase tracking-wider hover:bg-cyan-400 flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20">
+                        <i class="fa-solid fa-user-plus"></i> Add New Member
+                    </button>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="glass-panel p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                    <div class="relative w-full sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        <input type="text" id="member-search-input" oninput="renderMembersTable()" placeholder="Search by name, email or ID..." class="w-full bg-dark-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <select id="member-status-filter" onchange="renderMembersTable()" class="bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-300 focus:outline-none focus:border-neon-cyan">
+                            <option value="all">All Statuses</option>
+                            <option value="Active">Active Only</option>
+                            <option value="Expiring">Expiring Soon</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                        <select id="member-plan-filter" onchange="renderMembersTable()" class="bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-300 focus:outline-none focus:border-neon-cyan">
+                            <option value="all">All Plans</option>
+                            <option value="Basic">Basic Flex</option>
+                            <option value="Pro">Pro Performance</option>
+                            <option value="VIP">VIP Elite</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Members Table -->
+                <div class="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="text-xs uppercase bg-dark-800 text-slate-400 border-b border-slate-700">
+                                <tr>
+                                    <th class="py-4 px-6">Member ID</th>
+                                    <th class="py-4 px-6">Member Info</th>
+                                    <th class="py-4 px-6">Membership Plan</th>
+                                    <th class="py-4 px-6">Join Date</th>
+                                    <th class="py-4 px-6">Status</th>
+                                    <th class="py-4 px-6 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-table-body" class="divide-y divide-slate-800">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: CLASS SCHEDULING -->
+            <div id="tab-classes" class="dash-tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">CLASS SCHEDULER & BOOKING</h2>
+                        <p class="text-slate-400 text-sm">Manage group training sessions, trainers, and seat allocations.</p>
+                    </div>
+                    <button onclick="openAddClassModal()" class="px-4 py-2.5 rounded-xl bg-emerald-400 text-dark-900 font-bold text-xs uppercase tracking-wider hover:bg-emerald-300 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Create New Class
+                    </button>
+                </div>
+
+                <!-- Interactive Classes Directory -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="dash-classes-grid">
+                    <!-- Dynamic Class Cards -->
+                </div>
+            </div>
+
+            <!-- TAB 4: ATTENDANCE & CHECK-IN -->
+            <div id="tab-attendance" class="dash-tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white">ATTENDANCE & CHECK-IN SIMULATOR</h2>
+                    <p class="text-slate-400 text-sm">Scan barcode ID or manually trigger member entrance validation.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Scanner Simulator Card -->
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-6">
+                        <div class="text-center pb-4 border-b border-slate-700/50">
+                            <div class="w-16 h-16 rounded-full bg-neon-cyan/10 text-neon-cyan mx-auto flex items-center justify-center text-2xl mb-3">
+                                <i class="fa-solid fa-barcode"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Terminal Scanner</h3>
+                            <p class="text-xs text-slate-400">Enter ID or pick a member from the dropdown</p>
+                        </div>
+
+                        <form id="checkin-form" onsubmit="handleManualCheckin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Select Member to Check In</label>
+                                <select id="checkin-member-select" class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                                    <!-- Dynamic Member Select Options -->
+                                </select>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-neon-cyan to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-dark-900 font-black text-sm uppercase tracking-wider transition-all shadow-lg shadow-cyan-500/20">
+                                Validate Entrance <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </form>
+
+                        <!-- Scanner status response box -->
+                        <div id="scan-result-box" class="hidden p-4 rounded-xl text-center border">
+                            <div id="scan-icon" class="text-3xl mb-2"></div>
+                            <h4 id="scan-title" class="text-base font-bold text-white"></h4>
+                            <p id="scan-desc" class="text-xs text-slate-300 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Log -->
+                    <div class="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-800">
+                        <h3 class="text-lg font-bold text-white mb-6">Today's Detailed Attendance Log</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-300">
+                                <thead class="text-xs uppercase bg-dark-800 text-slate-400 border-b border-slate-700">
+                                    <tr>
+                                        <th class="py-3 px-4">Time</th>
+                                        <th class="py-3 px-4">Member</th>
+                                        <th class="py-3 px-4">ID</th>
+                                        <th class="py-3 px-4">Plan Tier</th>
+                                        <th class="py-3 px-4">Access Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-log-body" class="divide-y divide-slate-800">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: BILLING & FINANCIALS -->
+            <div id="tab-financials" class="dash-tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white">BILLING & REVENUE ANALYTICS</h2>
+                    <p class="text-slate-400 text-sm">Financial reports, revenue breakdown, and invoice logs.</p>
+                </div>
+
+                <!-- Financial Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Gross Monthly Revenue</p>
+                        <h3 class="text-3xl font-black text-white mt-2" id="fin-gross-rev">$48,290</h3>
+                        <p class="text-xs text-emerald-400 mt-2 font-medium"><i class="fa-solid fa-circle-up"></i> +14.2% YoY Growth</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Average Revenue Per User (ARPU)</p>
+                        <h3 class="text-3xl font-black text-neon-cyan mt-2" id="fin-arpu">$68.50</h3>
+                        <p class="text-xs text-slate-400 mt-2 font-medium">Based on 704 active paying accounts</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Pending / Overdue Payments</p>
+                        <h3 class="text-3xl font-black text-neon-crimson mt-2" id="fin-overdue">$1,240</h3>
+                        <p class="text-xs text-slate-400 mt-2 font-medium">18 members requiring card update</p>
+                    </div>
+                </div>
+
+                <!-- Canvas Chart Visualization -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-white">Monthly Revenue Performance (2026)</h3>
+                        <span class="text-xs bg-dark-800 text-slate-400 px-3 py-1 rounded border border-slate-700">USD ($)</span>
+                    </div>
+                    <div class="relative w-full h-72">
+                        <canvas id="revenue-chart" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions Log -->
+                <div class="glass-panel p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-lg font-bold text-white mb-6">Recent Membership Payments</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="text-xs uppercase bg-dark-800 text-slate-400 border-b border-slate-700">
+                                <tr>
+                                    <th class="py-3 px-4">Invoice #</th>
+                                    <th class="py-3 px-4">Member</th>
+                                    <th class="py-3 px-4">Date</th>
+                                    <th class="py-3 px-4">Amount</th>
+                                    <th class="py-3 px-4">Payment Method</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-table-body" class="divide-y divide-slate-800">
+                                <!-- Dynamic transactions -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-12 text-slate-400 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center text-dark-900 font-black text-lg">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <span class="text-xl font-black text-white">PULSE<span class="text-neon-cyan">FIT</span></span>
+                    </div>
+                    <p class="text-xs text-slate-400">Elite strength conditioning, group fitness, and recovery facilities for high performers.</p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#programs" onclick="switchView('public')" class="hover:text-neon-cyan">Classes & Schedules</a></li>
+                        <li><a href="#membership" onclick="switchView('public')" class="hover:text-neon-cyan">Membership Plans</a></li>
+                        <li><a href="#trainers" onclick="switchView('public')" class="hover:text-neon-cyan">Our Coaches</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Staff & Ops</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="javascript:void(0)" onclick="switchView('dashboard')" class="hover:text-neon-cyan">Admin Portal Login</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchView('dashboard'); switchDashTab('attendance')" class="hover:text-neon-cyan">Scan Terminal Kiosk</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchView('dashboard'); switchDashTab('classes')" class="hover:text-neon-cyan">Class Scheduler</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-4">Newsletter</h4>
+                    <p class="text-xs text-slate-400 mb-3">Get workout tips and class schedules in your inbox.</p>
+                    <div class="flex gap-2">
+                        <input type="email" placeholder="Enter your email" class="bg-dark-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-neon-cyan w-full">
+                        <button onclick="showToast('Subscribed successfully!', 'success')" class="bg-neon-cyan text-dark-900 font-bold px-3 py-2 rounded-lg text-xs hover:bg-cyan-400">Join</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+                <p>&copy; 2026 PulseFit Studio Inc. All rights reserved.</p>
+                <div class="flex space-x-6">
+                    <a href="#" class="hover:text-slate-400"><i class="fa-brands fa-instagram text-base"></i></a>
+                    <a href="#" class="hover:text-slate-400"><i class="fa-brands fa-facebook text-base"></i></a>
+                    <a href="#" class="hover:text-slate-400"><i class="fa-brands fa-youtube text-base"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODALS SECTION                             -->
+    <!-- ========================================== -->
+
+    <!-- MEMBER ADD / EDIT MODAL -->
+    <div id="member-modal" class="fixed inset-0 bg-dark-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel border border-slate-700 rounded-2xl w-full max-w-lg p-6 relative shadow-2xl animate-fade-in">
+            <button onclick="closeModal('member-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-xl font-bold text-white mb-6" id="modal-member-title">Add New Member</h3>
+
+            <form id="member-form" onsubmit="saveMemberForm(event)" class="space-y-4">
+                <input type="hidden" id="modal-member-id">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Full Name</label>
+                    <input type="text" id="modal-member-name" required class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Email Address</label>
+                    <input type="email" id="modal-member-email" required class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Plan Tier</label>
+                        <select id="modal-member-plan" class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                            <option value="Basic">Basic Flex ($39)</option>
+                            <option value="Pro">Pro Performance ($69)</option>
+                            <option value="VIP">VIP Elite ($129)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Status</label>
+                        <select id="modal-member-status" class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                            <option value="Active">Active</option>
+                            <option value="Expiring">Expiring</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('member-modal')" class="px-5 py-2.5 rounded-xl bg-dark-800 text-slate-300 font-bold text-xs uppercase hover:bg-dark-700">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-neon-cyan text-dark-900 font-bold text-xs uppercase hover:bg-cyan-400">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CLASS ADD MODAL -->
+    <div id="class-modal" class="fixed inset-0 bg-dark-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel border border-slate-700 rounded-2xl w-full max-w-lg p-6 relative shadow-2xl">
+            <button onclick="closeModal('class-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-xl font-bold text-white mb-6">Create New Fitness Class</h3>
+
+            <form id="class-form" onsubmit="saveClassForm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Class Title</label>
+                    <input type="text" id="modal-class-title" placeholder="e.g. Explosive HIIT" required class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Category</label>
+                        <select id="modal-class-cat" class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                            <option value="Strength">Strength</option>
+                            <option value="Cardio">Cardio</option>
+                            <option value="Mind & Body">Mind & Body</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Trainer</label>
+                        <select id="modal-class-trainer" class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                            <option value="Marcus Vance">Marcus Vance</option>
+                            <option value="Elena Rostova">Elena Rostova</option>
+                            <option value="David Kim">David Kim</option>
+                            <option value="Samantha Reed">Samantha Reed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Time</label>
+                        <input type="text" id="modal-class-time" placeholder="Mon 8:00 AM" required class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Max Capacity</label>
+                        <input type="number" id="modal-class-cap" min="5" max="50" value="20" required class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('class-modal')" class="px-5 py-2.5 rounded-xl bg-dark-800 text-slate-300 font-bold text-xs uppercase hover:bg-dark-700">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-400 text-dark-900 font-bold text-xs uppercase hover:bg-emerald-300">Add Class</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JOIN MEMBERSHIP MODAL (PUBLIC) -->
+    <div id="join-modal" class="fixed inset-0 bg-dark-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel border border-slate-700 rounded-2xl w-full max-w-md p-6 relative shadow-2xl">
+            <button onclick="closeModal('join-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-xl font-bold text-white mb-2" id="join-modal-plan-title">Join PulseFit</h3>
+            <p class="text-xs text-slate-400 mb-6">Complete your registration to unlock 24/7 facility access.</p>
+
+            <form id="join-form" onsubmit="handlePublicJoinSubmit(event)" class="space-y-4">
+                <input type="hidden" id="join-plan-type">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Your Full Name</label>
+                    <input type="text" id="join-name" required placeholder="John Doe" class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Email Address</label>
+                    <input type="email" id="join-email" required placeholder="john@example.com" class="w-full bg-dark-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neon-cyan">
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-neon-cyan to-emerald-400 text-dark-900 font-black text-xs uppercase tracking-wider hover:from-cyan-400 hover:to-emerald-300 shadow-lg shadow-cyan-500/20">
+                        Confirm Membership & Pay
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APP LOGIC                       -->
+    <!-- ========================================== -->
+    <script>
+        // --- INITIAL STATE & DEMO DATA ---
+        const initialPrograms = [
+            { id: 1, title: 'Hypertrophy Strength', category: 'Strength', trainer: 'Marcus Vance', duration: '60 min', intensity: 'High', image: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=600&auto=format&fit=crop', desc: 'Heavy compound lifting tailored for muscle building & power.' },
+            { id: 2, title: 'HIIT Metabolic Burn', category: 'Cardio', trainer: 'Elena Rostova', duration: '45 min', intensity: 'Extreme', image: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=600&auto=format&fit=crop', desc: 'Fast-paced calorie burning using kettlebells and sprint intervals.' },
+            { id: 3, title: 'Vinyasa Power Yoga', category: 'Mind & Body', trainer: 'Samantha Reed', duration: '60 min', intensity: 'Moderate', image: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?q=80&w=600&auto=format&fit=crop', desc: 'Core stability, mobility, and deep athletic recovery flow.' },
+            { id: 4, title: 'Boxing Conditioning', category: 'Cardio', trainer: 'David Kim', duration: '50 min', intensity: 'High', image: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=600&auto=format&fit=crop', desc: 'Heavy bag drills, footwork, and core resistance work.' },
+            { id: 5, title: 'Olympic Weightlifting', category: 'Strength', trainer: 'Marcus Vance', duration: '75 min', intensity: 'High', image: 'https://images.unsplash.com/photo-1534367507873-d2d7e24c797f?q=80&w=600&auto=format&fit=crop', desc: 'Technical snatch, clean & jerk coaching for overall explosiveness.' },
+            { id: 6, title: 'Pilates Mobility Core', category: 'Mind & Body', trainer: 'Samantha Reed', duration: '45 min', intensity: 'Low/Med', image: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=600&auto=format&fit=crop', desc: 'Posture alignment, spinal flexibility, and deep core control.' }
+        ];
+
+        const initialTrainers = [
+            { name: 'Marcus Vance', role: 'Head Strength Coach', cert: 'CSCS, USA Weightlifting', img: 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?q=80&w=400&auto=format&fit=crop' },
+            { name: 'Elena Rostova', role: 'HIIT & Endurance Director', cert: 'NASM-CPT, CrossFit L2', img: 'https://images.unsplash.com/photo-1548690312-e3b507d8c110?q=80&w=400&auto=format&fit=crop' },
+            { name: 'David Kim', role: 'Combat & Boxing Specialist', cert: 'Pro Boxer, ACE-CPT', img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop' },
+            { name: 'Samantha Reed', role: 'Yoga & Recovery Lead', cert: 'RYT-500, Mobility Specialist', img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop' }
+        ];
+
+        const defaultMembers = [
+            { id: 'PF-1001', name: 'Jordan Miller', email: 'jordan.m@gmail.com', plan: 'Pro', status: 'Active', joinDate: '2025-01-15' },
+            { id: 'PF-1002', name: 'Sophia Chen', email: 'sophia.c@tech.io', plan: 'VIP', status: 'Active', joinDate: '2025-02-01' },
+            { id: 'PF-1003', name: 'Liam Taylor', email: 'liamt@outlook.com', plan: 'Basic', status: 'Expiring', joinDate: '2024-11-10' },
+            { id: 'PF-1004', name: 'Emma Watson', email: 'em.watson@domain.com', plan: 'Pro', status: 'Active', joinDate: '2025-03-12' },
+            { id: 'PF-1005', name: 'Noah Davis', email: 'ndavis99@yahoo.com', plan: 'Basic', status: 'Inactive', joinDate: '2024-08-20' },
+            { id: 'PF-1006', name: 'Ava Martinez', email: 'ava.m@art.org', plan: 'VIP', status: 'Active', joinDate: '2025-04-05' }
+        ];
+
+        const defaultClasses = [
+            { id: 'c1', title: 'HIIT Metabolic Burn', category: 'Cardio', trainer: 'Elena Rostova', time: 'Mon 07:00 AM', cap: 20, booked: 16 },
+            { id: 'c2', title: 'Hypertrophy Strength', category: 'Strength', trainer: 'Marcus Vance', time: 'Mon 05:30 PM', cap: 15, booked: 15 },
+            { id: 'c3', title: 'Vinyasa Power Yoga', category: 'Mind & Body', trainer: 'Samantha Reed', time: 'Tue 08:00 AM', cap: 25, booked: 18 },
+            { id: 'c4', title: 'Boxing Conditioning', category: 'Cardio', trainer: 'David Kim', time: 'Wed 06:00 PM', cap: 18, booked: 12 },
+            { id: 'c5', title: 'Olympic Weightlifting', category: 'Strength', trainer: 'Marcus Vance', time: 'Thu 06:00 PM', cap: 12, booked: 9 }
+        ];
+
+        const defaultCheckins = [
+            { name: 'Jordan Miller', plan: 'Pro', time: '08:14 AM', status: 'Granted' },
+            { name: 'Sophia Chen', plan: 'VIP', time: '09:30 AM', status: 'Granted' },
+            { name: 'Emma Watson', plan: 'Pro', time: '11:05 AM', status: 'Granted' },
+            { name: 'Liam Taylor', plan: 'Basic', time: '01:22 PM', status: 'Warning - Expiring' }
+        ];
+
+        const defaultInvoices = [
+            { id: 'INV-8901', member: 'Jordan Miller', date: '2026-05-01', amount: '$69.00', method: 'Credit Card (**** 4242)', status: 'Paid' },
+            { id: 'INV-8902', member: 'Sophia Chen', date: '2026-05-01', amount: '$129.00', method: 'Apple Pay', status: 'Paid' },
+            { id: 'INV-8903', member: 'Liam Taylor', date: '2026-05-02', amount: '$39.00', method: 'Credit Card (**** 1109)', status: 'Pending' },
+            { id: 'INV-8904', member: 'Emma Watson', date: '2026-05-03', amount: '$69.00', method: 'Direct Debit', status: 'Paid' },
+            { id: 'INV-8905', member: 'Ava Martinez', date: '2026-05-04', amount: '$129.00', method: 'Credit Card (**** 9821)', status: 'Paid' }
+        ];
+
+        // --- APP STATE ---
+        let members = JSON.parse(localStorage.getItem('pulsefit_members')) || defaultMembers;
+        let classes = JSON.parse(localStorage.getItem('pulsefit_classes')) || defaultClasses;
+        let checkins = JSON.parse(localStorage.getItem('pulsefit_checkins')) || defaultCheckins;
+        let invoices = JSON.parse(localStorage.getItem('pulsefit_invoices')) || defaultInvoices;
+        let isYearlyBilling = false;
+
+        // --- CORE NAVIGATION LOGIC ---
+        function switchView(viewName) {
+            const publicView = document.getElementById('public-view');
+            const dashView = document.getElementById('dashboard-view');
+            const toggleBtnText = document.getElementById('toggle-btn-text');
+
+            if (viewName === 'dashboard') {
+                publicView.classList.add('hidden');
+                dashView.classList.remove('hidden');
+                toggleBtnText.innerText = 'Public Website';
+                renderDashboardAll();
+            } else {
+                dashView.classList.add('hidden');
+                publicView.classList.remove('hidden');
+                toggleBtnText.innerText = 'Staff Dashboard';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function togglePortalView() {
+            const dashView = document.getElementById('dashboard-view');
+            if (dashView.classList.contains('hidden')) {
+                switchView('dashboard');
+            } else {
+                switchView('public');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function switchDashTab(tabId) {
+            // Update buttons
+            document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'dash-tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold w-full transition-all bg-neon-cyan text-dark-900 shadow-md';
+                } else {
+                    btn.className = 'dash-tab-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold w-full transition-all text-slate-400 hover:bg-dark-700 hover:text-white';
+                }
+            });
+
+            // Update content visibility
+            document.querySelectorAll('.dash-tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            if (tabId === 'financials') {
+                setTimeout(drawRevenueChart, 100);
+            }
+        }
+
+        // --- PUBLIC LANDING RENDERERS ---
+        function renderProgramsGrid(filterCat = 'all') {
+            const grid = document.getElementById('programs-grid');
+            grid.innerHTML = '';
+
+            const filtered = filterCat === 'all' 
+                ? initialPrograms 
+                : initialPrograms.filter(p => p.category === filterCat);
+
+            filtered.forEach(prog => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel rounded-2xl overflow-hidden border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between group';
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="${prog.image}" alt="${prog.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 left-3 bg-dark-900/80 backdrop-blur-md text-neon-cyan text-xs font-bold px-3 py-1 rounded-full border border-slate-700">${prog.category}</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                                <span><i class="fa-regular fa-clock text-neon-cyan mr-1"></i>${prog.duration}</span>
+                                <span><i class="fa-solid fa-gauge-high text-emerald-400 mr-1"></i>${prog.intensity} Intensity</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2">${prog.title}</h3>
+                            <p class="text-slate-400 text-xs leading-relaxed">${prog.desc}</p>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs text-slate-300">
+                        <span class="font-semibold text-slate-400">Coach: <strong class="text-white">${prog.trainer}</strong></span>
+                        <button onclick="openJoinModal('${prog.title} Program')" class="text-neon-cyan font-bold hover:underline">Book Spot &rarr;</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterPrograms(cat) {
+            document.querySelectorAll('.prog-filter-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'prog-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-neon-cyan text-dark-900 active-filter';
+                } else {
+                    btn.className = 'prog-filter-btn px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-dark-800 text-slate-300 hover:text-white border border-slate-700';
+                }
+            });
+            renderProgramsGrid(cat);
+        }
+
+        function toggleBillingCycle() {
+            isYearlyBilling = !isYearlyBilling;
+            const toggleDot = document.getElementById('toggle-dot');
+            const monthlyLabel = document.getElementById('monthly-label');
+            const yearlyLabel = document.getElementById('yearly-label');
+            const prices = document.querySelectorAll('.plan-price');
+
+            if (isYearlyBilling) {
+                toggleDot.style.transform = 'translateX(24px)';
+                monthlyLabel.className = 'text-sm font-bold text-slate-400';
+                yearlyLabel.className = 'text-sm font-bold text-white flex items-center gap-1';
+            } else {
+                toggleDot.style.transform = 'translateX(0px)';
+                monthlyLabel.className = 'text-sm font-bold text-white';
+                yearlyLabel.className = 'text-sm font-bold text-slate-400 flex items-center gap-1';
+            }
+
+            prices.forEach(el => {
+                const cost = isYearlyBilling ? el.dataset.yearly : el.dataset.monthly;
+                el.innerText = `$${cost}`;
+            });
+        }
+
+        function renderTrainers() {
+            const grid = document.getElementById('trainers-grid');
+            grid.innerHTML = '';
+            initialTrainers.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel rounded-2xl overflow-hidden border border-slate-800 text-center p-6 space-y-4 hover:border-slate-700 transition-all';
+                card.innerHTML = `
+                    <div class="relative w-28 h-28 mx-auto rounded-full overflow-hidden border-2 border-neon-cyan">
+                        <img src="${t.img}" alt="${t.name}" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-white">${t.name}</h4>
+                        <p class="text-xs text-neon-cyan font-semibold mt-0.5">${t.role}</p>
+                        <p class="text-[11px] text-slate-400 mt-2">${t.cert}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- DASHBOARD RENDERERS ---
+        function renderDashboardAll() {
+            renderMetrics();
+            renderOverviewCheckins();
+            renderOverviewClasses();
+            renderMembersTable();
+            renderClassesGrid();
+            populateCheckinMemberSelect();
+            renderAttendanceLog();
+            renderInvoicesTable();
+        }
+
+        function renderMetrics() {
+            document.getElementById('metric-total-members').innerText = members.length;
+            document.getElementById('hero-stat-members').innerText = `${members.length + 1400}+`;
+            
+            const activeCount = members.filter(m => m.status === 'Active').length;
+            document.getElementById('metric-active-members').innerText = activeCount;
+            
+            // Calc dynamic revenue
+            let rev = members.reduce((acc, m) => {
+                if(m.status === 'Inactive') return acc;
+                if(m.plan === 'Basic') return acc + 39;
+                if(m.plan === 'Pro') return acc + 69;
+                if(m.plan === 'VIP') return acc + 129;
+                return acc;
+            }, 0);
+
+            document.getElementById('metric-monthly-rev').innerText = `$${rev.toLocaleString()}`;
+            document.getElementById('metric-today-checkins').innerText = checkins.length;
+
+            document.getElementById('fin-gross-rev').innerText = `$${(rev * 12).toLocaleString()}`;
+            document.getElementById('fin-arpu').innerText = `$${(rev / (members.length || 1)).toFixed(2)}`;
+        }
+
+        function renderOverviewCheckins() {
+            const body = document.getElementById('overview-checkins-body');
+            body.innerHTML = '';
+            checkins.slice(-5).reverse().forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-white">${c.name}</td>
+                    <td class="py-3 px-4"><span class="text-xs bg-slate-800 text-neon-cyan px-2 py-0.5 rounded font-bold">${c.plan}</span></td>
+                    <td class="py-3 px-4 text-xs text-slate-400">${c.time}</td>
+                    <td class="py-3 px-4"><span class="text-xs text-emerald-400 font-bold"><i class="fa-solid fa-circle-check"></i> ${c.status}</span></td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function renderOverviewClasses() {
+            const container = document.getElementById('overview-classes-list');
+            container.innerHTML = '';
+            classes.slice(0, 3).forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'p-3 rounded-xl bg-dark-800/80 border border-slate-700/60 flex items-center justify-between text-xs';
+                item.innerHTML = `
+                    <div>
+                        <h5 class="font-bold text-white">${c.title}</h5>
+                        <p class="text-slate-400">${c.time} • ${c.trainer}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded bg-slate-900 text-emerald-400 font-bold">${c.booked}/${c.cap} Booked</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderMembersTable() {
+            const body = document.getElementById('members-table-body');
+            const search = document.getElementById('member-search-input').value.toLowerCase();
+            const statusFilter = document.getElementById('member-status-filter').value;
+            const planFilter = document.getElementById('member-plan-filter').value;
+
+            body.innerHTML = '';
+
+            const filtered = members.filter(m => {
+                const matchesSearch = m.name.toLowerCase().includes(search) || m.email.toLowerCase().includes(search) || m.id.toLowerCase().includes(search);
+                const matchesStatus = statusFilter === 'all' || m.status === statusFilter;
+                const matchesPlan = planFilter === 'all' || m.plan === planFilter;
+                return matchesSearch && matchesStatus && matchesPlan;
+            });
+
+            if (filtered.length === 0) {
+                body.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500">No members matching search criteria.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(m => {
+                let badgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+                if(m.status === 'Expiring') badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+                if(m.status === 'Inactive') badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-dark-800/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-4 px-6 font-mono text-xs text-neon-cyan font-bold">${m.id}</td>
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-white">${m.name}</div>
+                        <div class="text-xs text-slate-400">${m.email}</div>
+                    </td>
+                    <td class="py-4 px-6 font-semibold">${m.plan} Tier</td>
+                    <td class="py-4 px-6 text-xs text-slate-400">${m.joinDate}</td>
+                    <td class="py-4 px-6">
+                        <span class="text-xs px-2.5 py-1 rounded-full font-bold border ${badgeClass}">${m.status}</span>
+                    </td>
+                    <td class="py-4 px-6 text-right space-x-2">
+                        <button onclick="editMember('${m.id}')" class="p-2 rounded-lg bg-dark-800 text-slate-300 hover:text-neon-cyan hover:bg-dark-700"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteMember('${m.id}')" class="p-2 rounded-lg bg-dark-800 text-slate-300 hover:text-neon-crimson hover:bg-dark-700"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function renderClassesGrid() {
+            const grid = document.getElementById('dash-classes-grid');
+            grid.innerHTML = '';
+
+            classes.forEach(c => {
+                const isFull = c.booked >= c.cap;
+                const card = document.createElement('div');
+                card.className = 'glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-neon-cyan font-bold border border-slate-700">${c.category}</span>
+                            <span class="text-xs font-mono font-bold ${isFull ? 'text-neon-crimson' : 'text-emerald-400'}">${c.booked} / ${c.cap} Enrolled</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mt-3">${c.title}</h3>
+                        <p class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-user-gear mr-1"></i> Trainer: ${c.trainer}</p>
+                        <p class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-clock mr-1"></i> Time: ${c.time}</p>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <button onclick="bookClassSeat('${c.id}')" ${isFull ? 'disabled' : ''} class="w-full py-2.5 rounded-xl ${isFull ? 'bg-dark-800 text-slate-500 cursor-not-allowed' : 'bg-neon-cyan text-dark-900 hover:bg-cyan-400'} font-bold text-xs uppercase tracking-wider transition-all">
+                            ${isFull ? 'Session Full' : '+ Quick Book Member'}
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function populateCheckinMemberSelect() {
+            const select = document.getElementById('checkin-member-select');
+            select.innerHTML = '';
+            members.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.innerText = `${m.name} (${m.id}) - ${m.plan} [${m.status}]`;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderAttendanceLog() {
+            const body = document.getElementById('attendance-log-body');
+            body.innerHTML = '';
+            checkins.slice().reverse().forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-xs font-mono text-slate-400">${c.time}</td>
+                    <td class="py-3 px-4 font-bold text-white">${c.name}</td>
+                    <td class="py-3 px-4 font-mono text-xs text-neon-cyan">PF-${Math.floor(1000 + Math.random() * 9000)}</td>
+                    <td class="py-3 px-4 text-xs font-semibold">${c.plan} Tier</td>
+                    <td class="py-3 px-4"><span class="text-xs bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full font-bold border border-emerald-500/30">Verified Entry</span></td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function renderInvoicesTable() {
+            const body = document.getElementById('invoices-table-body');
+            body.innerHTML = '';
+            invoices.forEach(inv => {
+                let badge = inv.status === 'Paid' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono text-xs font-bold text-slate-300">${inv.id}</td>
+                    <td class="py-3 px-4 font-bold text-white">${inv.member}</td>
+                    <td class="py-3 px-4 text-xs text-slate-400">${inv.date}</td>
+                    <td class="py-3 px-4 font-bold text-neon-cyan">${inv.amount}</td>
+                    <td class="py-3 px-4 text-xs text-slate-400">${inv.method}</td>
+                    <td class="py-3 px-4"><span class="text-xs px-2.5 py-1 rounded-full font-bold border ${badge}">${inv.status}</span></td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        // --- DASHBOARD ACTIONS & MODAL LOGIC ---
+        function openAddMemberModal() {
+            document.getElementById('modal-member-title').innerText = 'Add New Member';
+            document.getElementById('modal-member-id').value = '';
+            document.getElementById('member-form').reset();
+            document.getElementById('member-modal').classList.remove('hidden');
+        }
+
+        function editMember(id) {
+            const m = members.find(item => item.id === id);
+            if (!m) return;
+            document.getElementById('modal-member-title').innerText = 'Edit Member Profile';
+            document.getElementById('modal-member-id').value = m.id;
+            document.getElementById('modal-member-name').value = m.name;
+            document.getElementById('modal-member-email').value = m.email;
+            document.getElementById('modal-member-plan').value = m.plan;
+            document.getElementById('modal-member-status').value = m.status;
+            document.getElementById('member-modal').classList.remove('hidden');
+        }
+
+        function saveMemberForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('modal-member-id').value;
+            const name = document.getElementById('modal-member-name').value;
+            const email = document.getElementById('modal-member-email').value;
+            const plan = document.getElementById('modal-member-plan').value;
+            const status = document.getElementById('modal-member-status').value;
+
+            if (id) {
+                // Update existing
+                const idx = members.findIndex(m => m.id === id);
+                if (idx !== -1) {
+                    members[idx] = { ...members[idx], name, email, plan, status };
+                    showToast('Member profile updated!', 'success');
+                }
+            } else {
+                // Create new
+                const newId = `PF-${Math.floor(1007 + Math.random() * 9000)}`;
+                const newMem = { id: newId, name, email, plan, status, joinDate: new Date().toISOString().split('T')[0] };
+                members.push(newMem);
+                
+                // Add invoice
+                const cost = plan === 'Basic' ? '$39.00' : plan === 'Pro' ? '$69.00' : '$129.00';
+                invoices.unshift({ id: `INV-${Math.floor(8906 + Math.random() * 1000)}`, member: name, date: new Date().toISOString().split('T')[0], amount: cost, method: 'Credit Card (New Signup)', status: 'Paid' });
+                
+                showToast(`New member registered (${newId})`, 'success');
+            }
+
+            saveData();
+            closeModal('member-modal');
+            renderDashboardAll();
+        }
+
+        function deleteMember(id) {
+            if (confirm('Are you sure you want to terminate this member record?')) {
+                members = members.filter(m => m.id !== id);
+                saveData();
+                renderDashboardAll();
+                showToast('Member record removed.', 'info');
+            }
+        }
+
+        function openAddClassModal() {
+            document.getElementById('class-form').reset();
+            document.getElementById('class-modal').classList.remove('hidden');
+        }
+
+        function saveClassForm(e) {
+            e.preventDefault();
+            const title = document.getElementById('modal-class-title').value;
+            const category = document.getElementById('modal-class-cat').value;
+            const trainer = document.getElementById('modal-class-trainer').value;
+            const time = document.getElementById('modal-class-time').value;
+            const cap = parseInt(document.getElementById('modal-class-cap').value, 10);
+
+            const newClass = { id: `c${Date.now()}`, title, category, trainer, time, cap, booked: 0 };
+            classes.push(newClass);
+            saveData();
+            closeModal('class-modal');
+            renderDashboardAll();
+            showToast('New fitness class created!', 'success');
+        }
+
+        function bookClassSeat(classId) {
+            const cls = classes.find(c => c.id === classId);
+            if (cls && cls.booked < cls.cap) {
+                cls.booked += 1;
+                saveData();
+                renderDashboardAll();
+                showToast(`Reserved 1 seat for ${cls.title}`, 'success');
+            }
+        }
+
+        function handleManualCheckin(e) {
+            e.preventDefault();
+            const memberId = document.getElementById('checkin-member-select').value;
+            const m = members.find(item => item.id === memberId);
+            const box = document.getElementById('scan-result-box');
+            const icon = document.getElementById('scan-icon');
+            const title = document.getElementById('scan-title');
+            const desc = document.getElementById('scan-desc');
+
+            if (!m) return;
+
+            box.classList.remove('hidden');
+            const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (m.status === 'Inactive') {
+                box.className = 'p-4 rounded-xl text-center border bg-rose-500/20 border-rose-500/40 text-rose-300';
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
+                title.innerText = 'ACCESS DENIED';
+                desc.innerText = `${m.name}'s account is currently inactive. Please check billing.`;
+                showToast('Check-in denied: Account Inactive', 'error');
+            } else {
+                box.className = 'p-4 rounded-xl text-center border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+                title.innerText = 'ACCESS GRANTED';
+                desc.innerText = `Welcome, ${m.name}! (${m.plan} Member)`;
+
+                // Record check-in
+                checkins.push({ name: m.name, plan: m.plan, time: nowTime, status: 'Granted' });
+                saveData();
+                renderOverviewCheckins();
+                renderAttendanceLog();
+                renderMetrics();
+                showToast(`Check-in successful for ${m.name}`, 'success');
+            }
+        }
+
+        function openJoinModal(planName) {
+            document.getElementById('join-plan-type').value = planName;
+            document.getElementById('join-modal-plan-title').innerText = `Join PulseFit - ${planName} Plan`;
+            document.getElementById('join-modal').classList.remove('hidden');
+        }
+
+        function handlePublicJoinSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('join-name').value;
+            const email = document.getElementById('join-email').value;
+            const plan = document.getElementById('join-plan-type').value.split(' ')[0] || 'Pro';
+
+            const newId = `PF-${Math.floor(1007 + Math.random() * 9000)}`;
+            members.push({ id: newId, name, email, plan, status: 'Active', joinDate: new Date().toISOString().split('T')[0] });
+            
+            saveData();
+            closeModal('join-modal');
+            showToast(`Welcome to PulseFit, ${name}! Membership active.`, 'success');
+            
+            setTimeout(() => {
+                switchView('dashboard');
+            }, 1000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function saveData() {
+            localStorage.setItem('pulsefit_members', JSON.stringify(members));
+            localStorage.setItem('pulsefit_classes', JSON.stringify(classes));
+            localStorage.setItem('pulsefit_checkins', JSON.stringify(checkins));
+            localStorage.setItem('pulsefit_invoices', JSON.stringify(invoices));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = 'bg-dark-800 border-slate-700 text-white';
+            if(type === 'success') bg = 'bg-slate-900 border-emerald-500/50 text-emerald-400';
+            if(type === 'error') bg = 'bg-slate-900 border-rose-500/50 text-rose-400';
+
+            toast.className = `p-4 rounded-xl border shadow-2xl flex items-center gap-3 text-xs font-bold pointer-events-auto transition-all transform duration-300 ${bg}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'} text-base"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- REVENUE CANVAS CHART LOGIC ---
+        function drawRevenueChart() {
+            const canvas = document.getElementById('revenue-chart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Adjust canvas density
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const width = rect.width;
+            const height = rect.height;
+
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const data = [32000, 34500, 38000, 41000, 44200, 48290, 51000, 53500, 56000, 59000, 62000, 65000];
+
+            ctx.clearRect(0, 0, width, height);
+
+            const padding = 40;
+            const graphWidth = width - padding * 2;
+            const graphHeight = height - padding * 2;
+            const maxVal = 70000;
+
+            // Draw grid lines
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (graphHeight / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            // Line & Gradient Fill
+            const points = data.map((val, idx) => {
+                const x = padding + (graphWidth / (months.length - 1)) * idx;
+                const y = height - padding - (val / maxVal) * graphHeight;
+                return { x, y };
+            });
+
+            // Gradient fill under curve
+            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, 'rgba(6, 186, 212, 0.35)');
+            gradient.addColorStop(1, 'rgba(6, 186, 212, 0.0)');
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, height - padding);
+            points.forEach(pt => ctx.lineTo(pt.x, pt.y));
+            ctx.lineTo(points[points.length - 1].x, height - padding);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Line
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            points.forEach(pt => ctx.lineTo(pt.x, pt.y));
+            ctx.strokeStyle = '#06B6D4';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Data Points & Labels
+            points.forEach((pt, idx) => {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#10B981';
+                ctx.fill();
+
+                // Month Text
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(months[idx], pt.x, height - 15);
+            });
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            renderProgramsGrid();
+            renderTrainers();
+            renderDashboardAll();
+
+            // Handle window resize for canvas responsiveness
+            window.addEventListener('resize', () => {
+                const finTab = document.getElementById('tab-financials');
+                if (finTab && !finTab.classList.contains('hidden')) {
+                    drawRevenueChart();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
